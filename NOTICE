@@ -1,0 +1,24 @@
+Natural Latents: One-Deletion Dimension Dependence
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This repository builds directly on the following Apache-2.0 upstream works:
+
+1. Satya Benson, general_stoch_to_det:
+   https://github.com/satchlj/general_stoch_to_det
+   Pinned at commit a82d50c1554e6ed8681fbdf8ec2563ff7d6dee4c.
+   Supplies the formal definitions of multi-variable natural latents,
+   deletionMaxT, deletionMaxTau, DeletionSet, and the upstream shared-race
+   and duality infrastructure.
+
+2. David Lorell, stoch_to_det:
+   https://github.com/DLorell/stoch_to_det
+   Origin of the two-variable finite information theory, duality, and
+   stochastic-to-deterministic framework, including contributions from
+   Satya Benson (PR #5) and Jeremy Gillen (PR #6).
+
+3. Alexis Olson, natural-latents:
+   https://github.com/AlexisOlson/natural-latents
+   Pinned at revision f67a1a5f622dfa91f3a147db5c95fa2cf4c8591c.
+   The directory Solution/Olson/ adapts modules from NaturalLatents/General/
+   and NaturalLatents/Upstream/ under Apache-2.0 (see Solution/Olson/LICENSE,
+   Solution/Olson/NOTICE, and Solution/Olson/README.md for per-file provenance).

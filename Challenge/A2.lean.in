@@ -1,0 +1,78 @@
+/-
+TRUSTED. Rendered into `Challenge/A2.lean` by `scripts/answer.py`. Do not edit by hand.
+
+A2: how the stochastic-to-deterministic natural-latent constant depends on the number of variables.
+
+Every definition of substance is upstream: Satya Benson's `general_stoch_to_det`
+(github.com/satchlj/general_stoch_to_det, commit a82d50c), module `stoch_to_det.NVarAllDeletion`.
+
+* `deletionMaxTau (m := 1) p` is the stochastic optimum: the infimum, over finite latents `Y`
+  jointly distributed with `X = (X_1, …, X_n)`, of `TC(X | Y) + max_i I(Y; X_i | X_{-i})`.
+* `deletionMaxT (m := 1) p` is the deterministic optimum: the minimum, over functions
+  `Z = Γ(X)`, of `TC(X | Z) + max_i H(Z | X_{-i})`.
+
+Upstream proves `T ≤ C(n) · τ` for `n ≥ 3` with `C(n)` a polynomial in `n`
+(`stoch_to_det.general_stoch_to_det_all_deletions`). The question here is whether any constant
+works for every `n`.
+-/
+import stoch_to_det.MainTheorems
+
+namespace A2Challenge
+
+open stoch_to_det
+
+/-- Among `j + 2` coordinates there is a deletion set of size one. `Nonempty` is a proposition,
+so the choice of proof is irrelevant. -/
+instance deletionOne (j : ℕ) : Nonempty (DeletionSet (j + 2) 1) :=
+  deletionSet_nonempty (by omega)
+
+/-- A real function on `j + 2` variables that each take values in `Fin (k + 1)`.
+It is a law when `IsPMF` holds. The number of variables is `j + 2`, so `j = 0` is two variables. -/
+abbrev Law (j k : ℕ) : Type := (Fin (j + 2) → Fin (k + 1)) → ℝ
+
+/-- The deterministic optimum `T(p)` with one deleted coordinate. -/
+noncomputable def T {j k : ℕ} (p : Law j k) : ℝ := deletionMaxT (m := 1) p
+
+/-- The stochastic optimum `τ(p)` with one deleted coordinate. -/
+noncomputable def tau {j k : ℕ} (p : Law j k) : ℝ := deletionMaxTau (m := 1) p
+
+/-- `T ≤ c · τ` for every finite law on `j + 2` variables, whatever the alphabet size. -/
+def UpperAt (j : ℕ) (c : ℝ) : Prop :=
+  ∀ (k : ℕ) (p : Law j k), IsPMF p → T p ≤ c * tau p
+
+/-- Some finite law on `j + 2` variables has `T > c · τ`. -/
+def LowerAt (j : ℕ) (c : ℝ) : Prop :=
+  ∃ (k : ℕ) (p : Law j k), IsPMF p ∧ c * tau p < T p
+
+/-- One constant works for every number of variables. -/
+def DimensionFree : Prop := ∃ c : ℝ, ∀ j : ℕ, UpperAt j c
+
+/-- No constant works for every number of variables. -/
+def Unbounded : Prop := ∀ c : ℝ, ∃ j : ℕ, LowerAt j c
+
+/-- The two resolutions are exact opposites, so exactly one of them is true. -/
+theorem unbounded_iff_not_dimensionFree : Unbounded ↔ ¬ DimensionFree := by
+  unfold Unbounded DimensionFree UpperAt LowerAt
+  constructor
+  · rintro h ⟨c, hc⟩
+    obtain ⟨j, k, p, hp, hlt⟩ := h c
+    exact absurd (hc j k p hp) (not_le.mpr hlt)
+  · intro h c
+    by_contra hcon
+    apply h
+    refine ⟨c, fun j k p hp => ?_⟩
+    by_contra hnot
+    exact hcon ⟨j, k, p, hp, not_le.mp hnot⟩
+
+/-- The constant must grow at least like `coeff · n ^ expo`, where `n = j + 2` is the number of
+variables. -/
+def GrowsAt (coeff expo : ℝ) : Prop :=
+  ∀ j : ℕ, LowerAt j (coeff * ((j : ℝ) + 2) ^ expo)
+
+/-! ## Claims, rendered from `answer.json`
+
+`Upper_n` and `Lower_n` are about laws on exactly `n` variables. -/
+
+@CLAIMS@
+
+end A2Challenge

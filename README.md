@@ -33,6 +33,16 @@ This repository proves:
 
 Since $C(2) \le 13.96 < 13.965 < C(46)$, every $n \ge 46$ separates strictly from $n = 2$ (`Solution.beyond_two`).
 
+## Every positive deletion budget
+
+For every $n\ge2$ and $1\le m\le n$, [`Solution.all_budget_lower`](Solution/Field/AllBudgets.lean) gives a binary law with $T_m(p)>\frac{3n}{49m}\tau_m(p)$. In particular,
+
+$$
+\frac{3}{49}\frac{n}{m}<C(n,m).
+$$
+
+[`Solution.all_budget_unbounded_of_vanishing_ratio`](Solution/Field/AllBudgets.lean) rules out a uniform factor whenever $\inf_{n\ge2}m(n)/n=0$. Together with the [companion upper bound](https://github.com/sayhany/natural-latents-half-deletion/blob/b9648c5983d86e050c2c930c65753a6e473e6ce0/Solution/Coupling/Price.lean), this gives $C(n,m)=\Theta(n/m)$ uniformly over the full budget range. See the [short proof](Solution/Proof.md#every-positive-deletion-budget).
+
 ## Companion Repositories
 
 - **Half deletion ($m = \lfloor n/2 \rfloor$) and general budget $m$:** `natural-latents-half-deletion` proves the complementary **dimension-free** bound $2.76 < C(n, \lfloor n/2 \rfloor) \le 67.605$ and $C(n, m) \le 1 + 29.6019\,(n/m)$ for all $1 \le m \le n$.
@@ -47,7 +57,7 @@ Since $C(2) \le 13.96 < 13.965 < C(46)$, every $n \ge 46$ separates strictly fro
 
 ## Verification
 
-All claims are checked by Lean's kernel against the frozen statement with no `sorry`, no `native_decide`, no custom axioms, and only `[propext, Classical.choice, Quot.sound]`:
+Lean checks the 12 claims in `answer.json` against the frozen statements using only `[propext, Classical.choice, Quot.sound]`. The static scan excludes `sorry`, `native_decide` and custom axioms.
 
 ```bash
 # Quick check: trusted hashes, static scan, Lean build, statement match & axiom audit
@@ -60,11 +70,21 @@ scripts/check.sh
 scripts/check.sh --fresh
 ```
 
+The two additional budget theorems are exported by `Solution.lean` and included in the kernel replay. To audit their dependencies directly after the build, run
+
+```bash
+lake env lean --stdin <<'LEAN'
+import Solution
+#print axioms Solution.all_budget_lower
+#print axioms Solution.all_budget_unbounded_of_vanishing_ratio
+LEAN
+```
+
 `TRUSTED.sha256` pins all verification scripts, challenge definitions, `lakefile.toml`, `lake-manifest.json`, and the GitHub Actions workflow (`ci/check.yml` / `.github/workflows/check.yml`).
 
 ## AI Assistance & Provenance
 
-This proof was developed using **AI-assisted theorem proving in Lean 4** (human problem design, frozen challenge harness, statement auditing, and direction; LLM-assisted proof search, Lean 4 formalization, and exposition drafting). Because every claimed theorem is mechanically verified by the Lean 4 kernel and audited by `scripts/check.sh` against unmodified upstream definitions, the mathematical validity of the results relies solely on the Lean 4 kernel and standard axioms rather than trust in any language model.
+This proof was developed using **AI-assisted theorem proving in Lean 4** (human problem design, frozen challenge harness, statement auditing, and direction; LLM-assisted proof search, Lean 4 formalization, and exposition drafting). Lean's kernel checks the proofs against the unmodified upstream definitions. The verification harness audits the frozen statements, and the additional declarations can be checked directly as shown above.
 
 ## License and Attribution
 

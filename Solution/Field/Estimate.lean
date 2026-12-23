@@ -56,12 +56,10 @@ theorem hard_bound (hn : 0 < n) (test : FairPrice n b) (h : 10 * n * m * g^2 = 7
   rw [div_le_iff₀' (by positivity)]
   exact hard_estimate hn test h hm code
 
-theorem separation (hn : 0 < n) (test : FairPrice n b) {a : ℝ} (ha : 0 ≤ a)
-    {r : ℝ} (hs : Saving n r) (he : 7/20 * (1-r/n) * a < rate b * n) :
-    ∃ p : Cube n → ℝ, IsPMF p ∧
-      a * deletionMaxTau (m := 1) p < deletionMaxT (m := 1) p ∧
-      rate b * n ≤ n * log 2 * deletionMaxT (m := 1) p ∧
-      n * log 2 * deletionMaxTau (m := 1) p ≤ 7/20 * (1-r/n) := by
+omit [Nonempty (DeletionSet n 1)] in
+/-- A single finite calibration works for every deletion budget. -/
+lemma spin_parameters (hn : 0 < n) :
+    ∃ (M : ℕ) (g : ℝ), 10 * (n:ℝ) * M * g^2 = 7 ∧ 1000000 * (n:ℝ)^2 ≤ M := by
   let m := 1000000 * n^2
   let g := √(7 / (10 * (n:ℝ) * m))
   have hn' : 0 < (n:ℝ) := by exact_mod_cast (show 0 < n by omega)
@@ -70,6 +68,16 @@ theorem separation (hn : 0 < n) (test : FairPrice n b) {a : ℝ} (ha : 0 ≤ a)
   have h : 10 * n * m * g^2 = 7 := by
     rw [show g = √(7 / (10 * (n:ℝ) * m)) from rfl, sq_sqrt (by positivity)]
     field_simp
+  exact ⟨m, g, h, hm⟩
+
+theorem separation (hn : 0 < n) (test : FairPrice n b) {a : ℝ} (ha : 0 ≤ a)
+    {r : ℝ} (hs : Saving n r) (he : 7/20 * (1-r/n) * a < rate b * n) :
+    ∃ p : Cube n → ℝ, IsPMF p ∧
+      a * deletionMaxTau (m := 1) p < deletionMaxT (m := 1) p ∧
+      rate b * n ≤ n * log 2 * deletionMaxT (m := 1) p ∧
+      n * log 2 * deletionMaxTau (m := 1) p ≤ 7/20 * (1-r/n) := by
+  obtain ⟨m, g, h, hm⟩ := spin_parameters hn
+  have hn' : 0 < (n:ℝ) := by positivity
   refine ⟨source n m g, source_pmf _ _ _, ?_, hard_bound hn test h hm,
     stochastic_bound hn h hm hs⟩
   have hl := log_pos one_lt_two

@@ -19,6 +19,8 @@ Here $C(n)$ denotes the best factor in $T(p)\le C(n)\tau(p)$, uniformly over all
 | Theorem in the `Solution` namespace | Conclusion |
 | --- | --- |
 | `binary_gap` and `linear_lower` | A binary law simultaneously gives the linear factor and the two absolute score estimates. |
+| `all_budget_lower` | For $1\le m\le n$ a binary law gives $T_m(p)>\frac{3n}{49m}\tau_m(p)$. |
+| `all_budget_unbounded_of_vanishing_ratio` | If $\inf_{n\ge2}m(n)/n=0$, every uniform factor fails on a binary law. |
 | `arbitrary_gap` | The deterministic cost can exceed one seventh of a bit for arbitrarily small stochastic cost. |
 | `Replicas.finite_upper` | The finer coefficient $1+21.5n-2.4n/(n+1)$ holds for $n\ge3$. |
 | `linear_upper` | The bound $21.5n-0.8$ holds for all the laws in the challenge. |
@@ -299,6 +301,25 @@ $$
 Repeat on the appropriate integer for each side, using the integer part of the binary logarithm and its successor as the final bounds. Subtract the two enclosures with opposite endpoints. [Entropy](FiniteLaw/Entropy.lean) and [Scores](FiniteLaw/Scores.lean) propagate the bounds to the two score expressions. [Check](FiniteLaw/Check.lean) proves that the resulting finite test implies both inequalities for the original challenge scores. The kernel evaluates the integer tests for each table.
 
 [Examples](FiniteLaw/Examples.lean) uses the fourth law for the absolute gap in dimensions 5 through 12. It assigns probability $0.659999$ to the word $00011$ in a separate latent component. All other words end in $00$. The score estimates give $n\tau(p)\le12(0.0395)=0.474$ and $T(p)\ge0.1514>\max(1/7,0.3\cdot0.474)$. For the stronger fixed lower bound $C(n)>4.172$ in these same dimensions use the padded four-bit law.
+
+## Every positive deletion budget
+
+[AllBudgets](Field/AllBudgets.lean) proves `Solution.all_budget_lower` for $n\ge2$ and $1\le m\le n$, where $T_m$ and $\tau_m$ maximize the recovery charge over all sets of $m$ deletions. Enlarging a deletion set can only increase a fixed code's conditional entropy. Taking maxima and then infima gives $T_1\le T_m$. A deterministic code is a feasible latent, so $\tau_m\le T_m$. For $2\le n\le12$, use the positive $T_1$ from [`binary_gap`](Field/BinaryGap.lean) and $3n/(49m)<1$.
+
+For $n\ge13$ write $M$ for the hidden layer size in the spin model. Use the same parameters $10nMg^2=7$, $M\ge10^6n^2$ and the same deterministic estimate $T_1>1/7$. If $S_X,S_Y$ are the spin sums and $\beta=\mathbb E[\tanh^2(gS_Y)]$, conditioning on each layer in turn gives
+
+$$
+n\beta\le g\,\mathbb E[S_X S_Y]\le Mg^2\,\mathbb E[S_X^2]
+=\frac7{10}\bigl(1+(n-1)\beta\bigr).
+$$
+
+Thus $\beta\le7/(3n+7)$. Given $Y$, the observed bits are independent, and each has conditional entropy at least $1-\beta$ bits on average by $h_2(u)\ge4u(1-u)$. For $|D|=m$, $H(X_D\mid X_{-D})\le m$, so the latent $Y$ has zero conditional total correlation and recovery charge at most $m\beta$. Consequently
+
+$$
+\frac{3n}{49m}\tau_m(p)\le\frac{3n}{7(3n+7)}<\frac17<T_1(p)\le T_m(p).
+$$
+
+The strict witness inequality avoids dividing by $\tau_m$. If $\inf_{n\ge2}m(n)/n=0$, for any real $c$ choose $n$ with $m(n)/n<3/(49(|c|+1))$. Nonnegativity of $\tau_m$ then gives $c\tau_m(p)<T_m(p)$, as formalized in `Solution.all_budget_unbounded_of_vanishing_ratio`.
 
 ## Two-variable upper bound
 
